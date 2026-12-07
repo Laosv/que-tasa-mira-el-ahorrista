@@ -1,0 +1,29 @@
+\begin{table}[htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Crecimiento del consumo y retornos reales}
+\label{tab:regresiones}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+ & (1) & (2) & (3) & (4) & (5) & (6) & (7) & (8) & (9) \\
+\midrule
+Tasa real en pesos & 0,113*** & $-$0,006 & 0,239*** & 0,232*** & 0,031 & 0,058 & 0,037 & 0,152*** & 0,163*** \\
+ & (0,041) & (0,070) & (0,052) & (0,058) & (0,047) & (0,047) & (0,082) & (0,041) & (0,060) \\
+Retorno real del dólar & $-$0,129** & $-$0,057 & $-$0,114*** & $-$0,089** & $-$0,208** & $-$0,192** & $-$0,048 & 0,014 & $-$0,013 \\
+ & (0,051) & (0,055) & (0,038) & (0,035) & (0,086) & (0,083) & (0,041) & (0,047) & (0,062) \\
+Salario real &  & 0,289** &  &  &  &  & 0,276** &  &  \\
+ &  & (0,112) &  &  &  &  & (0,124) &  &  \\
+Volatilidad &  &  &  &  &  & $-$0,060*** & $-$0,045 &  &  \\
+ &  &  &  &  &  & (0,012) & (0,033) &  &  \\
+Constante & 0,005 & 0,005 & 0,007* & 0,007 & 0,004 & 0,013*** & 0,014 & 0,013 & 0,012 \\
+ & (0,005) & (0,004) & (0,004) & (0,005) & (0,004) & (0,005) & (0,009) & (0,008) & (0,010) \\
+\midrule
+Trimestres & 35 & 35 & 35 & 35 & 35 & 35 & 35 & 10 & 10 \\
+$R^2$ & 0,15 & 0,23 & 0,18 & 0,15 & 0,24 & 0,35 & 0,29 & 0,29 & 0,29 \\
+\bottomrule
+\end{tabular}}
+\par\medskip
+\begin{minipage}{0.95\linewidth}\footnotesize Variable dependiente: crecimiento trimestral del consumo privado desestacionalizado (diferencia de logaritmos). MCO con errores estándar HAC (Newey-West, dos rezagos) entre paréntesis. *** $p<0{,}01$, ** $p<0{,}05$, * $p<0{,}1$. El retorno del dólar se mide con el tipo de cambio oficial en (1), (2), (5), (6) y (8), con el MEP en (3), (7) y (9) y con el blue en (4). En (5) y (6) los retornos son los esperados según el REM. La volatilidad es el logaritmo del cociente entre el máximo y el mínimo del tipo de cambio diario en el trimestre (oficial en (6), MEP en (7)). Muestra completa: 2017T2 a 2026T2 sin 2020T2 y 2020T3; (8) y (9), desde 2024T1.\end{minipage}
+\end{table}

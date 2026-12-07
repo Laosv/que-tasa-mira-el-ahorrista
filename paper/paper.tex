@@ -1,0 +1,244 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{babel}
+\babelprovide[import,main]{spanish}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[round,authoryear]{natbib}
+\usepackage[hidelinks]{hyperref}
+\onehalfspacing
+\graphicspath{{./}{../fig/}}
+\captionsetup{font=small,labelfont=bf}
+
+\title{¿Qué tasa mira el ahorrista argentino?\\ \large Consumo, tasa en pesos y retorno del dólar, 2017-2026\thanks{Trabajo final de Macroeconomía III, Maestría en Economía, UCEMA, primavera de 2026. Agradezco los comentarios de Guillermo Gallacher y Juan Manuel Rodríguez Repeti. Uso de IA: usé Claude (Anthropic) como asistente para buscar y descargar las series, escribir el código en Python de las estimaciones y los gráficos, y redactar un primer borrador que después revisé y corregí. La pregunta, la elección del modelo, la interpretación de los resultados y las conclusiones son mías. Código y datos: ver la sección de replicación en el Apéndice.}}
+\author{Estanislao Villamarin}
+\date{Diciembre de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent En Argentina un hogar que ahorra puede elegir entre un plazo fijo en pesos y dólares, depositados o guardados en el colchón. Este trabajo pregunta a cuál de esos retornos responde el consumo. Planteo una ecuación de Euler con dos tipos de hogares, uno que usa el sistema bancario y otro que solo ahorra en dólares en efectivo, y la contrasto con datos trimestrales de 2017 a 2026. El modelo predice que el crecimiento del consumo responde con signo positivo a los dos retornos. En los datos, la tasa real en pesos tiene el signo esperado, pero el retorno del dólar tiene signo negativo. Ese signo no depende de cómo se mida el dólar (oficial, MEP o blue) ni de usar retornos realizados o esperados según el REM del BCRA, y desaparece en la muestra que empieza con la estabilización de 2024. La lectura preliminar es que, hasta 2023, el retorno del dólar funcionó más como señal de malos tiempos que como una tasa con la que se planifica el consumo.
+\end{abstract}
+
+\section{Introducción}
+
+Un ahorrista que a principios de 2017 puso \$100 en un plazo fijo en pesos y fue renovándolo tiene hoy, en términos reales, \$47. Si en cambio compró dólares al tipo de cambio oficial y los guardó, tiene \$81 (Figura~\ref{fig:motivacion}). Con diferencias así, parece razonable pensar que la decisión de cuánto consumir hoy y cuánto ahorrar depende más de lo que rinde el dólar que de la tasa en pesos. Esa es la pregunta de este trabajo: cuando un hogar argentino decide su consumo a lo largo del tiempo, ¿qué tasa mira?
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig1_motivacion.png}
+\caption{Valor real de \$100 ahorrados a principios de 2017 según el instrumento. Índice con base en el primer trimestre de 2017. El plazo fijo en pesos usa la tasa de 30 a 59 días; los dólares, el tipo de cambio oficial; todo deflactado por el IPC nacional.}
+\label{fig:motivacion}
+\end{figure}
+
+La herramienta natural para esta pregunta es la ecuación de Euler del consumo. En el óptimo, un hogar no gana nada pasando consumo de un período a otro: resignar un peso de consumo hoy tiene que compensarse exactamente con lo que rinde ese peso ahorrado. De ahí sale que el crecimiento del consumo depende de la tasa real, con una sensibilidad igual a la elasticidad de sustitución intertemporal. \citet{hall1978} mostró que, si los hogares siguen esta regla, el consumo se mueve casi como un paseo aleatorio, y \citet{hall1988} estimó esa elasticidad para Estados Unidos y la encontró cercana a cero. \citet{campbell1989} explicaron parte de ese resultado con una fracción de hogares que no ahorra y consume su ingreso corriente. \citet{havranek2015} revisa cientos de estimaciones de la elasticidad y encuentra que, una vez corregido el sesgo de publicación, los valores son bajos.
+
+En Argentina la pregunta tiene una vuelta más, porque hay dos monedas de ahorro. Para captarlo, extiendo el modelo con dos tipos de hogares en una proporción fija: uno que usa el sistema bancario y puede ahorrar en pesos y en dólares, y otro que solo guarda dólares en efectivo. Si el modelo es correcto, el crecimiento agregado del consumo tiene que responder con signo positivo a los dos retornos, con pesos que dependen de la proporción de cada tipo de hogar. Mi hipótesis inicial era que el retorno del dólar pesaría más que la tasa en pesos.
+
+Para contrastarlo uso datos trimestrales públicos de 2017 a 2026: consumo privado, inflación y salarios del INDEC; tasas de plazo fijo, tipo de cambio, depósitos y expectativas del BCRA; y cotizaciones del dólar MEP y blue. La respuesta preliminar contradice la hipótesis. La tasa real en pesos se asocia positivamente con el consumo, pero el retorno del dólar lo hace con signo negativo. Ese resultado se mantiene con tres mediciones del dólar y con retornos esperados según el Relevamiento de Expectativas de Mercado (REM) del BCRA, y desaparece en la muestra que empieza en 2024. Mi lectura tentativa es que, en los años de devaluaciones recurrentes, un dólar que rinde mucho fue una señal de malos tiempos para el ingreso de los hogares, y no una tasa con la que planificar el consumo.
+
+La contribución es acotada: aplico una ecuación de Euler agregada a una economía con dos monedas de ahorro y muestro que el signo del dólar depende del régimen cambiario más que de cómo se lo mida. Con 35 trimestres y una sola serie de consumo agregado, los resultados son preliminares y no alcanzan para sacar conclusiones de política.
+
+El resto del trabajo sigue así. La sección~\ref{sec:modelo} presenta el modelo, la sección~\ref{sec:datos} describe los datos, la sección~\ref{sec:resultados} muestra los resultados y la sección~\ref{sec:conclusion} discute límites y próximos pasos.
+
+\section{Modelo}
+\label{sec:modelo}
+
+Uso un modelo de equilibrio parcial sin producción: cada hogar recibe un salario real $w_t$ como dotación, que no elige, y decide cuánto consumir y cuánto ahorrar. Hay dos tipos de hogares. Una fracción $\theta$ son depositantes ($D$): usan el banco y pueden tener plazos fijos en pesos y en dólares. El resto, $1-\theta$, son hogares colchón ($C$): solo ahorran en dólares en efectivo. La proporción $\theta$ es fija.
+
+Los dos tipos tienen la misma utilidad CRRA y el mismo factor de descuento:
+\begin{equation}
+\max\; E_0 \sum_{t=0}^{\infty} \beta^t \frac{c_{jt}^{1-\sigma}}{1-\sigma}, \qquad j \in \{D, C\},
+\end{equation}
+donde $c_{jt}$ es el consumo real del hogar $j$ en el trimestre $t$, $\beta \in (0,1)$ es el factor de descuento y $\sigma > 0$ mide cuánto le molesta al hogar que su consumo cambie entre períodos. Las restricciones presupuestarias son
+\begin{align}
+c_{Dt} + b_t + d_t &= w_t + R^{P}_t\, b_{t-1} + R^{D}_t\, d_{t-1}, \\
+c_{Ct} + m_t &= w_t + R^{C}_t\, m_{t-1},
+\end{align}
+donde $b_t$ es el plazo fijo en pesos, $d_t$ los dólares depositados y $m_t$ los dólares en efectivo, todos valuados en pesos de poder adquisitivo constante. Los retornos reales brutos son
+\begin{equation}
+R^{P}_{t+1} = (1+i_t)\frac{P_t}{P_{t+1}}, \qquad
+R^{D}_{t+1} = (1+i^*_t)\frac{e_{t+1}}{e_t}\frac{P_t}{P_{t+1}}, \qquad
+R^{C}_{t+1} = \frac{e_{t+1}}{e_t}\frac{P_t}{P_{t+1}},
+\end{equation}
+con $i_t$ la tasa nominal del plazo fijo en pesos, $i^*_t$ la del plazo fijo en dólares, $e_t$ el tipo de cambio y $P_t$ el nivel de precios.
+
+Maximizar con respecto a cada activo da una ecuación de Euler por activo y por tipo de hogar:
+\begin{equation}
+c_{jt}^{-\sigma} = \beta\, E_t\!\left[R^{k}_{t+1}\, c_{j,t+1}^{-\sigma}\right],
+\end{equation}
+con $k \in \{P, D\}$ para el depositante y $k = C$ para el hogar colchón. El depositante tiene dos ecuaciones que se cumplen a la vez, así que en el óptimo los dos activos tienen que rendirle lo mismo en valor esperado (ajustado por riesgo): es la condición de paridad de tasas desde el punto de vista del hogar. Tomando logaritmos y aproximando, con $r = \ln R$ y $\rho = -\ln\beta$,
+\begin{equation}
+E_t\, \Delta \ln c_{j,t+1} \approx \frac{1}{\sigma}\left(E_t\, r^{k}_{t+1} - \rho\right) + \frac{\sigma}{2}\,\mathrm{Var}_t(\Delta \ln c_{j,t+1}),
+\end{equation}
+donde $1/\sigma$ es la elasticidad de sustitución intertemporal y el último término es el ahorro por precaución: con más incertidumbre, el hogar consume menos hoy y su consumo crece más.
+
+El consumo agregado es $C_t = \theta c_{Dt} + (1-\theta) c_{Ct}$. Si los dos tipos tienen niveles de consumo parecidos, su crecimiento es aproximadamente el promedio ponderado del de cada tipo. Usando la tasa en pesos para el depositante,
+\begin{equation}
+\Delta \ln C_{t+1} \approx -\frac{\rho}{\sigma} + \frac{\theta}{\sigma}\, r^{P}_{t+1} + \frac{1-\theta}{\sigma}\, r^{C}_{t+1} + \varepsilon_{t+1},
+\label{eq:agregada}
+\end{equation}
+donde $\varepsilon_{t+1}$ junta los errores de expectativa y el término de precaución. La ecuación~\eqref{eq:agregada} se puede estimar como una regresión,
+\begin{equation}
+\Delta \ln C_t = a + b_1\, r^{P}_t + b_2\, r^{C}_t + u_t,
+\label{eq:regresion}
+\end{equation}
+y el modelo hace dos predicciones: $b_1 = \theta/\sigma$ y $b_2 = (1-\theta)/\sigma$ son positivos, y su suma es la elasticidad de sustitución intertemporal. Por eso los dos coeficientes tendrían que tener el mismo signo.
+
+\section{Datos}
+\label{sec:datos}
+
+Todas las series son públicas y trimestrales, de 2017T2 a 2026T2 (37 trimestres). La muestra empieza en 2017 porque el IPC nacional del INDEC arranca en diciembre de 2016. En las estimaciones dejo afuera 2020T2 y 2020T3, cuando el consumo cayó por las restricciones de la pandemia y no por las tasas, así que quedan 35 trimestres. El detalle de cada serie está en el Cuadro~\ref{tab:datos} del Apéndice.
+
+El consumo es el consumo privado desestacionalizado a precios de 2004 de las cuentas nacionales del INDEC. La inflación sale del IPC nacional del INDEC y el salario, del índice de salarios total del INDEC. La tasa en pesos es la tasa de plazos fijos de 30 a 59 días y la tasa en dólares, la equivalente para depósitos en dólares, ambas del BCRA. Para el tipo de cambio uso tres mediciones: el oficial (BCRA), el dólar MEP y el blue (argentinadatos.com). Antes de 2018T4 no hay serie del MEP; como no había cepo, uso el oficial. Todas las series del INDEC y del BCRA las bajé de la API de series de tiempo de datos.gob.ar \citep{datosgobar}, y el MEP y el blue, de la API de \citet{argentinadatos}. Las series diarias y mensuales las paso a promedios trimestrales.
+
+Los retornos reales son ex post: la tasa nominal del trimestre (o la devaluación) menos la inflación del trimestre. Para los retornos esperados uso el REM del BCRA \citep{bcrarem}: tomo la encuesta del último mes del trimestre anterior y uso la inflación y el tipo de cambio esperados para los tres meses siguientes. Uso el archivo histórico que publica el BCRA, que llega hasta la encuesta de noviembre de 2026, así que la versión con REM cubre toda la muestra. Como medida de volatilidad uso el logaritmo del cociente entre el máximo y el mínimo del tipo de cambio diario en cada trimestre.
+
+Para calibrar $\theta$ comparo dos stocks a 2026T2. Los depósitos privados en dólares en bancos locales suman US\$~39.067 millones (BCRA). Los billetes y depósitos en moneda extranjera del sector privado no financiero fuera del sistema local suman US\$~268.824 millones \citep{indecpii}. El cociente entre los primeros y la suma de los dos da $\theta \approx 13\%$. Como la cifra del INDEC incluye empresas y cuentas en el exterior, ese 13\% es un piso para la proporción de depositantes. Para $\sigma$ uso 2, el valor de los ejercicios del curso.
+
+\section{Resultados}
+\label{sec:resultados}
+
+\subsection{El signo del dólar}
+
+La primera columna del Cuadro~\ref{tab:regresiones} (Apéndice) estima la ecuación~\eqref{eq:regresion} con retornos realizados y el dólar oficial. La tasa real en pesos tiene coeficiente 0,11 y es significativa al 1\%: un punto más de tasa real en el trimestre se asocia con un crecimiento del consumo 0,11 puntos mayor. El retorno del dólar, en cambio, tiene coeficiente $-0{,}13$, significativo al 5\%. El signo negativo contradice la predicción del modelo y, si se lo toma literalmente, implica una proporción de depositantes fuera del rango entre 0 y 1.
+
+Una explicación posible es que el signo dependa de cómo se mide el dólar. Entre 2019 y 2025, con cepo, el dólar oficial no era el que conseguía un ahorrista, y el retorno relevante era el del MEP o el del blue. Otra es que el problema venga de usar retornos realizados: la ecuación de Euler habla de retornos esperados, y una devaluación sorpresa sube el retorno del dólar y al mismo tiempo baja el ingreso. La Figura~\ref{fig:coeficientes} resume qué pasa con cada alternativa.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig5_coeficientes.png}
+\caption{Coeficientes de la tasa real en pesos y del retorno real del dólar sobre el crecimiento del consumo, con intervalos de confianza del 95\%, según cómo se mide el dólar y el período. Corresponden a las columnas (1), (3), (4), (5), (8) y (9) del Cuadro~\ref{tab:regresiones}.}
+\label{fig:coeficientes}
+\end{figure}
+
+El signo negativo no depende de la medición. Con el MEP el coeficiente del dólar es $-0{,}11$ y con el blue, $-0{,}09$, los dos significativos; la tasa en pesos sube a 0,24. Con los retornos esperados del REM el coeficiente del dólar es todavía más negativo, $-0{,}21$, y la tasa en pesos deja de ser significativa. Que el negativo aparezca también con expectativas indica que no se trata solo de sorpresas: los trimestres en que los analistas esperaban una devaluación grande fueron trimestres de consumo débil.
+
+El salario explica parte del resultado. Cuando agrego el crecimiento del salario real (columna 2), las dos tasas dejan de ser significativas y el salario tiene coeficiente 0,29. Es el patrón que predicen \citet{campbell1989}: una parte de los hogares consume lo que gana, y el consumo agregado sigue al ingreso más que a las tasas. La volatilidad cambiaria también importa: sumada a la regresión con el REM (columna 6), tiene coeficiente $-0{,}060$, significativo al 1\%, y el $R^2$ pasa de 0,24 a 0,35. El modelo predice lo contrario, porque más incertidumbre lleva a más ahorro precautorio hoy y a más crecimiento del consumo después. El signo negativo sugiere que la volatilidad del dólar mide, otra vez, malos tiempos para el ingreso.
+
+\subsection{Desde la estabilización}
+
+El signo negativo podría venir de un período en particular. Entre 2018 y 2023 hubo devaluaciones grandes y recurrentes (2018T2 y T3, 2019T3, 2023T3 y T4), y en todas el consumo cayó mientras el dólar rendía mucho. Desde diciembre de 2023, con el programa de estabilización, el tipo de cambio dejó de saltar. La Figura~\ref{fig:estabilizacion} muestra cómo cambió el ranking de los instrumentos desde entonces: \$100 ahorrados a fin de diciembre de 2023 valían en septiembre de 2026 \$81 en plazo fijo en pesos, \$53 en dólares al oficial y \$44 en dólares al MEP, en términos reales.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.9\linewidth]{fig4_desde_estabilizacion.png}
+\caption{Valor real de \$100 ahorrados a fin de diciembre de 2023. Datos mensuales, con cotizaciones de fin de mes y la tasa de plazo fijo de cada mes, deflactados por el IPC nacional.}
+\label{fig:estabilizacion}
+\end{figure}
+
+Con la muestra que empieza en 2024T1 (columnas 8 y 9), la tasa en pesos tiene coeficiente 0,15 con el dólar oficial y 0,16 con el MEP, los dos significativos, y el coeficiente del dólar es prácticamente cero (0,01 y $-0{,}01$). El negativo desaparece. Además, los dos retornos empiezan a moverse juntos: la correlación entre el retorno real en pesos y el del MEP pasa de $-0{,}15$ antes del cepo y 0,29 durante el cepo a 0,75 desde 2024 (Cuadro~\ref{tab:periodos}). Es lo que esperaría el modelo si los depositantes pueden pasar libremente de un activo al otro. Con solo 10 trimestres, de todos modos, estos números sirven para mostrar el cambio de patrón y no para estimar una elasticidad.
+
+\subsection{El modelo calibrado}
+
+Como último ejercicio, alimento la ecuación~\eqref{eq:agregada} con $\sigma = 2$, $\theta = 13\%$ y los retornos observados, y elijo $\rho$ para que el crecimiento medio predicho coincida con el observado. El consumo que predice el modelo tiene una correlación de $-0{,}31$ con el observado y un error mayor que el de suponer un crecimiento constante (Figura~\ref{fig:predicho} del Apéndice). La falla se concentra en las devaluaciones: en 2018T3 el modelo predice que el consumo crece casi 10\% y en realidad cayó 3\%. Si todos los hogares fueran depositantes y miraran la tasa en pesos, la correlación sería positiva (0,21), pero el error seguiría siendo mayor que el de una constante.
+
+\subsection{Discusión}
+
+¿Por qué el retorno del dólar se asocia con menos consumo y no con más? Veo tres explicaciones, compatibles entre sí, que este trabajo no puede separar.
+
+La primera es un efecto ingreso. En Argentina una devaluación encarece los bienes que consumen los hogares y licúa los salarios en el corto plazo. Un trimestre en que el dólar rinde mucho suele ser un trimestre en que el ingreso real cae, y si una parte grande de los hogares consume lo que gana, el consumo agregado cae con él. Que el coeficiente del dólar se reduzca a menos de la mitad cuando controlo por el salario real (de $-0{,}13$ a $-0{,}06$) va en esta dirección.
+
+La segunda es que la devaluación esperada funciona como una señal de crisis. Los trimestres en que el REM anticipaba una devaluación grande fueron trimestres de incertidumbre, en los que los hogares postergaron gastos. Esto explicaría por qué el negativo aparece también con retornos esperados, y por qué la volatilidad cambiaria se asocia con menos consumo y no con más.
+
+La tercera tiene que ver con cómo usa el dólar el ahorrista. Para muchos hogares el dólar no es una inversión que se rota según su rendimiento, sino una reserva que se compra cuando sobra ingreso y se vende cuando falta. En ese caso lo que importa no es cuánto rinde el dólar, sino cuánto protege, y su retorno deja de ser la variable que guía la decisión intertemporal.
+
+Desde 2024 ninguna de las tres pesó tanto: el tipo de cambio dejó de saltar, el salario real creció en siete de los nueve trimestres posteriores a 2024T1 y la tasa real en pesos dejó de ser muy negativa. Que en esos trimestres el consumo se asocie con la tasa en pesos y no con el dólar es consistente con estas explicaciones, aunque con tan pocos datos no alcanza para confirmarlas.
+
+\section{Conclusión}
+\label{sec:conclusion}
+
+La pregunta era qué tasa mira el ahorrista argentino cuando decide su consumo. La respuesta preliminar es que, con datos agregados de 2017 a 2026, el consumo no responde al retorno del dólar como predice la ecuación de Euler. El signo negativo se mantiene con el dólar oficial, el MEP y el blue, y con retornos realizados o esperados. Desaparece desde la estabilización de 2024, cuando además la tasa en pesos se asocia positivamente con el consumo. Mi interpretación tentativa es que, en un período de devaluaciones recurrentes, un dólar que rinde mucho anticipa caídas del ingreso, y por eso funciona más como cobertura que como una tasa para planificar el consumo.
+
+Los resultados tienen varias limitaciones. Primero, la muestra es corta (35 trimestres, 10 desde 2024) y con un solo agregado de consumo, que mezcla hogares muy distintos. Segundo, la regresión no identifica un efecto causal: las tasas y el consumo responden a los mismos shocks, y los rezagos de dos trimestres que usaría como instrumentos predicen algo la tasa en pesos ($F = 5$) y casi nada el retorno del dólar ($F$ menor a 1). Tercero, la proporción de depositantes sale de stocks de dólares que incluyen empresas y cuentas en el exterior, y la supongo constante en todo el período. Cuarto, el consumo total incluye bienes durables, que los hogares adelantan antes de una devaluación como reserva de valor, en contra de lo que predice Euler.
+
+Para responder mejor la pregunta harían falta datos de hogares, por ejemplo de la Encuesta Permanente de Hogares o registros de entidades financieras, que permitan separar a quienes tienen cuenta bancaria de quienes no, y medir $\theta$ directamente. Tres extensiones posibles con datos públicos son: pasar a frecuencia mensual con un indicador de consumo, como las ventas en supermercados, para tener más observaciones desde 2024; separar durables y no durables; y modelar explícitamente el riesgo de que los depósitos queden atrapados (el riesgo de corralito), que es lo que podría explicar por qué un hogar prefiere el colchón aunque resigne la tasa en dólares.
+
+\bibliographystyle{plainnat}
+\begin{thebibliography}{9}
+
+\bibitem[{Argentina Datos}(2026)]{argentinadatos}
+Argentina Datos (2026). \textit{API de cotizaciones del dólar (MEP y blue)}. \url{https://api.argentinadatos.com/v1/cotizaciones/dolares/}. Descargado el 4 de diciembre de 2026.
+
+\bibitem[{BCRA}(2026)]{bcrarem}
+Banco Central de la República Argentina (2026). \textit{Relevamiento de Expectativas de Mercado (REM)}. Archivo histórico \texttt{relevamiento-expectativas-mercado-historico.xlsx}, hoja ``Base de Datos Completa'', mediana de inflación mensual y tipo de cambio nominal esperados. Descargado del sitio del BCRA el 5 de diciembre de 2026.
+
+\bibitem[Campbell y Mankiw(1989)]{campbell1989}
+Campbell, J. Y. y Mankiw, N. G. (1989). Consumption, income, and interest rates: Reinterpreting the time series evidence. \textit{NBER Macroeconomics Annual}, 4, 185-216.
+
+\bibitem[{datos.gob.ar}(2026)]{datosgobar}
+datos.gob.ar (2026). \textit{API de Series de Tiempo de la República Argentina}. \url{https://apis.datos.gob.ar/series/api/}. Descargado el 3 y el 4 de diciembre de 2026.
+
+\bibitem[Hall(1978)]{hall1978}
+Hall, R. E. (1978). Stochastic implications of the life cycle-permanent income hypothesis: Theory and evidence. \textit{Journal of Political Economy}, 86(6), 971-987.
+
+\bibitem[Hall(1988)]{hall1988}
+Hall, R. E. (1988). Intertemporal substitution in consumption. \textit{Journal of Political Economy}, 96(2), 339-357.
+
+\bibitem[Havranek(2015)]{havranek2015}
+Havranek, T. (2015). Measuring intertemporal substitution: The importance of method choices and selective reporting. \textit{Journal of the European Economic Association}, 13(6), 1180-1204.
+
+\bibitem[{INDEC}(2026)]{indecpii}
+Instituto Nacional de Estadística y Censos (2026). \textit{Balanza de pagos, posición de inversión internacional y deuda externa. Segundo trimestre de 2026}. Informes técnicos, vol. 10, n.º 241. Buenos Aires, 29 de septiembre de 2026.
+
+\end{thebibliography}
+
+\clearpage
+\appendix
+\section{Apéndice}
+
+\subsection{Datos}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Series usadas}
+\label{tab:datos}
+\begin{tabular}{p{5.2cm}p{3.6cm}p{5.6cm}}
+\toprule
+Serie & Fuente & Identificador y transformación \\
+\midrule
+Consumo privado desestacionalizado, pesos de 2004 & INDEC, cuentas nacionales & 3.2\_DGCP\_D\_2004\_T\_27; diferencia de logaritmos \\
+IPC nacional, nivel general & INDEC & 148.3\_INIVELNAL\_DICI\_M\_26; promedio trimestral \\
+Índice de salarios, total & INDEC & 149.1\_TL\_INDIIOS\_OCTU\_0\_21; promedio trimestral, deflactado \\
+Tasa de plazo fijo de 30 a 59 días, pesos & BCRA & 89.1\_TIPF35D\_0\_0\_35; TNA, promedio trimestral \\
+Tasa de plazo fijo de 30 a 59 días, dólares & BCRA & 174.1\_T\_INTERUS\_0\_0\_43; TNA; 2026T2 igual a 2026T1 \\
+Tipo de cambio oficial & BCRA & 92.1\_TCV\_0\_0\_21 (promedio) y 92.2\_TIPO\_CAMBIION\_0\_0\_21\_24 (diario) \\
+Depósitos privados en dólares & BCRA & 90.1\_DTDPRI\_0\_0\_33; convertidos a dólares con el oficial \\
+Dólar MEP y blue & argentinadatos.com & Precio de venta diario; promedio trimestral \\
+Inflación y tipo de cambio esperados & BCRA, REM (mediana) & Archivo histórico del REM; horizontes de 1 a 3 meses \\
+Billetes y depósitos en moneda extranjera fuera del sistema & INDEC, posición de inversión internacional & US\$ 268.824 millones, 2026T2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{tab_regresiones.tex}
+
+\input{tab_periodos.tex}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{fig2_dispersion.png}
+\caption{Crecimiento del consumo contra la tasa real en pesos y el retorno real del dólar oficial, 35 trimestres.}
+\label{fig:dispersion}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.85\linewidth]{fig3_predicho.png}
+\caption{Crecimiento del consumo observado y predicho por la ecuación de Euler calibrada con $\sigma = 2$, con 13\% de depositantes y con todos los hogares mirando la tasa en pesos.}
+\label{fig:predicho}
+\end{figure}
+
+\subsection{Replicación}
+
+{\sloppy El código y los datos están en el repositorio \url{https://github.com/Laosv/que-tasa-mira-el-ahorrista}. El script \texttt{code/analisis.py} arma la base trimestral, corre todas las regresiones y calcula $\theta$; \texttt{code/figuras.py} genera las figuras y \texttt{code/tablas.py}, los cuadros. Las series descargadas están en la carpeta \texttt{data\_raw}, con la fecha de descarga indicada en las referencias.\par}
+
+\end{document}
